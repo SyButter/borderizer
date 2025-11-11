@@ -3,10 +3,6 @@
 # This script automates the process of building the ImageBorderApp installer for macOS.
 # To run it, open your Terminal, navigate to the project directory, and execute: ./build_macos.sh
 
-# IMPORTANT: This script assumes that the Python application in `main.py` is already
-# functional on your macOS machine. It is recommended to test the application first
-# by running `python3 main.py` in your terminal after installing dependencies.
-
 echo "--- Setting up Python virtual environment ---"
 python3 -m venv venv
 source venv/bin/activate
@@ -17,13 +13,13 @@ pip install -r requirements.txt
 pip install pyinstaller
 
 echo "--- Building the .app bundle with PyInstaller ---"
-# We add '--clean' to ensure a fresh build and '--collect-all customtkinter' to include necessary files.
 pyinstaller --onefile --windowed --name ImageBorderApp main.py --collect-all customtkinter --clean
 
-echo "--- Creating the .pkg installer ---"
+echo "--- Creating staging directory for the installer ---"
 # Define paths for clarity
 APP_BUNDLE_PATH="dist/ImageBorderApp.app"
 PKG_OUTPUT_PATH="dist/ImageBorderApp.pkg"
+STAGING_DIR="staging"
 
 # Check if the .app bundle exists
 if [ ! -d "$APP_BUNDLE_PATH" ]; then
@@ -31,12 +27,22 @@ if [ ! -d "$APP_BUNDLE_PATH" ]; then
     exit 1
 fi
 
-# Create the package
-# The identifier should be unique, like com.yourcompany.appname
-pkgbuild --install-location /Applications \
-         --component "$APP_BUNDLE_PATH" \
+# Create a clean staging directory that mirrors the final installation structure
+rm -rf "$STAGING_DIR"
+mkdir -p "$STAGING_DIR/Applications"
+
+# Move the app bundle into the staging directory
+mv "$APP_BUNDLE_PATH" "$STAGING_DIR/Applications/"
+
+echo "--- Creating the .pkg installer from the staging directory ---"
+# Build the package from the staging directory root.
+# This ensures the file hierarchy is preserved during installation.
+pkgbuild --root "$STAGING_DIR" \
          --identifier com.user.imageborderapp \
          "$PKG_OUTPUT_PATH"
+
+# Clean up the staging directory
+rm -rf "$STAGING_DIR"
 
 echo "--- Build complete! ---"
 echo "The installer can be found at: $PKG_OUTPUT_PATH"
