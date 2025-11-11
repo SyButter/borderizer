@@ -1,4 +1,10 @@
+# Ignore virtual environments
 venv/
 build/
 dist/
 *.spec
+
+# Ignore generated files
+static/uploads/
+flask_output.log
+create_test_image.py
