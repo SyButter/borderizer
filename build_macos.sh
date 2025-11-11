@@ -17,8 +17,8 @@ pip install -r requirements.txt
 pip install pyinstaller
 
 echo "--- Building the .app bundle with PyInstaller ---"
-# We add '--clean' to ensure a fresh build
-pyinstaller --onefile --windowed --name ImageBorderApp main.py --clean
+# We add '--clean' to ensure a fresh build and '--collect-all customtkinter' to include necessary files.
+pyinstaller --onefile --windowed --name ImageBorderApp main.py --collect-all customtkinter --clean
 
 echo "--- Creating the .pkg installer ---"
 # Define paths for clarity
